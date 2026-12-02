@@ -11,3 +11,5 @@ __pycache__/
 .env
 *.pem
 *.log
+# Fichiers macOS
+.DS_Store
