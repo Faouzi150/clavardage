@@ -1,0 +1,13 @@
+# Environnement virtuel
+venv/
+.venv/
+
+# Cache Python et pytest
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Secrets, certificats et journaux
+.env
+*.pem
+*.log
