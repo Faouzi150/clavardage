@@ -1,7 +1,7 @@
 # Déclaration d’utilisation de l’IA et des sources
 
 ## Outil d’IA utilisé
-Claude — Anthropic.
+ChatGPT — OpenAI.
 
 ## Aide reçue
 - Explication du sujet et organisation du travail par étapes.
