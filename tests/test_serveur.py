@@ -4,6 +4,8 @@ Référence : protocole CLAVARDAGE/1 (protocole.py).
 Aide à la rédaction : assistant IA (Arena.ai).
 """
 import socket
+import threading
+import time
 
 import pytest
 
@@ -326,5 +328,28 @@ def test_protection_anti_delai(serveur):
             if reponse.get("type") == "erreur":
                 break
         assert DELAI_DEPASSE in codes
+    finally:
+        client.fermer()
+
+
+# -- Persistance de la connexion côté client ------------------------------------
+
+def test_le_client_ne_se_deconnecte_pas_apres_le_delai_initial(serveur):
+    """Régression : create_connection(timeout=…) laissait aussi recv() en
+    mode timeout ; après ce délai de silence, le client se croyait
+    déconnecté. Le socket doit être repassé en mode bloquant."""
+    from client import Client
+
+    client = Client("127.0.0.1", serveur.port, timeout=0.3)
+    threading.Thread(target=client.recevoir, daemon=True).start()
+    try:
+        client.envoyer({"type": "connexion", "pseudo": "Patiente"})
+        assert client.attente_connexion(timeout=2)
+        assert client.connexion.gettimeout() is None    # mode bloquant
+        time.sleep(0.8)                                 # silence > ancien timeout
+        assert client.actif.is_set()                    # toujours connecté
+        client.envoyer({"type": "liste", "jeton": client.jeton})
+        time.sleep(0.5)
+        assert client.actif.is_set()                    # toujours connecté
     finally:
         client.fermer()
